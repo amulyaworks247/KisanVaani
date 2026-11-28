@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KisanVaani</title>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f0fdf4; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
+        body { font-family: Arial, sans-serif; background-color: #f0fdf4; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; padding: 20px 0; }
         h1 { color: #166534; margin-bottom: 5px;}
         #welcome-screen { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 600px; }
         .role-container { display: flex; gap: 20px; margin-top: 30px; }
@@ -14,16 +14,24 @@
         .role-btn.buyer { background-color: #3b82f6; }
         .role-btn span { font-size: 40px; margin-bottom: 10px; }
         
-        #app-screen { display: none; flex-direction: column; align-items: center; }
-        .mic-button { background-color: #22c55e; color: white; border: none; border-radius: 50%; width: 200px; height: 200px; font-size: 24px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.4); transition: transform 0.1s; margin-top: 30px; }
+        #app-screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 500px; }
+        
+        .mic-selector { margin-top: 20px; padding: 10px; font-size: 16px; border-radius: 8px; border: 2px solid #22c55e; background: white; width: 250px;}
+
+        .mic-button { background-color: #22c55e; color: white; border: none; border-radius: 50%; width: 180px; height: 180px; font-size: 24px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.4); transition: transform 0.1s; margin-top: 20px; }
         .mic-button:active { transform: scale(0.95); }
         .mic-button.listening { animation: pulse 1.5s infinite; background-color: #ef4444; }
         @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 30px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
         
-        #result-card { margin-top: 30px; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; min-width: 300px; }
+        #result-card { margin-top: 20px; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; width: 90%; }
         .price-text { font-size: 48px; font-weight: bold; color: #15803d; margin: 10px 0; }
         .crop-text { font-size: 28px; color: #333; font-weight: bold;}
         .instruction { margin-top: 20px; color: #333; font-size: 16px; font-weight: bold;}
+        
+        #action-center { display: none; margin-top: 20px; width: 90%; background: #fffbeb; border: 2px solid #f59e0b; padding: 20px; border-radius: 20px; }
+        .total-price { font-size: 32px; font-weight: bold; color: #b45309; }
+        .call-btn { background: #f59e0b; color: white; border: none; padding: 15px 30px; border-radius: 50px; font-size: 20px; font-weight: bold; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+
         .reset-btn { margin-top: 20px; padding: 10px; background: #ccc; border: none; border-radius: 5px; cursor: pointer; }
     </style>
 </head>
@@ -40,48 +48,68 @@
 
     <div id="app-screen">
         <h1 id="roleTitle">KisanVaani</h1>
+        
+        <select id="micLangSelect" class="mic-selector">
+            <option value="te-IN">Telugu (తెలుగు)</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="hi-IN">Hindi (हिंदी)</option>
+            <option value="ta-IN">Tamil (தமிழ்)</option>
+            <option value="mr-IN">Marathi (मराठी)</option>
+            <option value="ml-IN">Malayalam (മലയാളം)</option>
+            <option value="bn-IN">Bengali (বাংলা)</option>
+            <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+            <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="or-IN">Odia (ଓଡ଼ିଆ)</option>
+            <option value="en-IN">English</option>
+        </select>
+
         <button id="micBtn" class="mic-button">🎤 TAP</button>
         
-        <div class="instruction" id="statusText">Tap the mic and say the crop name.</div>
+        <div class="instruction" id="statusText">Tap mic and say the crop name.</div>
 
         <div id="result-card">
             <div class="crop-text" id="cropName">Crop</div>
             <div class="price-text" id="priceValue">₹0</div>
             <div id="voiceReply" style="font-size: 18px; color: #555; margin-top: 10px;"></div>
-            <div style="font-size: 12px; color: #888; margin-top: 10px;" id="langDetect"></div>
+        </div>
+
+        <div id="action-center">
+            <div style="font-size: 18px; color: #333;">Deal Confirmed for <span id="finalCrop"></span>!</div>
+            <div class="total-price" id="finalTotal">₹0</div>
+            <div style="font-size: 14px; color: #666; margin-bottom: 10px;">Total Amount (based on quantity)</div>
+            <button class="call-btn" onclick="alert('Simulating direct call to the verified buyer...')">📞 Call Buyer Now</button>
         </div>
         
-        <button class="reset-btn" onclick="location.reload()">Go Back</button>
+        <button class="reset-btn" onclick="location.reload()">Restart</button>
     </div>
 
     <script>
         let currentRole = "seller";
         let recognition;
-        let detectedGPSLang = "en"; 
-        // Adding more languages to the voice map
+        let detectedGPSLang = "kn"; 
+        let conversationState = "ASK_CROP"; 
+        let currentCrop = "";
+        let currentPricePerKg = 0;
+
+        // 28-Language Voice Map
         const langVoiceMap = { 
             'hi': 'hi-IN', 'mr': 'mr-IN', 'te': 'te-IN', 'ta': 'ta-IN', 
-            'kn': 'kn-IN', 'ml': 'ml-IN', 'bn': 'bn-IN', 'gu': 'gu-IN', 'en': 'en-IN' 
+            'kn': 'kn-IN', 'ml': 'ml-IN', 'bn': 'bn-IN', 'gu': 'gu-IN', 
+            'pa': 'pa-IN', 'or': 'or-IN', 'as': 'as-IN', 'ur': 'ur-IN',
+            'ne': 'ne-IN', 'si': 'si-LK', 'ks': 'ur-IN', 'sd': 'sd-IN', 
+            'mni': 'bn-IN', 'bo': 'hi-IN', 'doi': 'hi-IN', 'sat': 'hi-IN', 
+            'kok': 'mr-IN', 'mai': 'hi-IN', 'bho': 'hi-IN', 'tcy': 'kn-IN', 
+            'en': 'en-IN' 
         };
-
-        let conversationState = "ASK_CROP"; 
-        let currentPrice = 0;
-        let currentCrop = "";
 
         function getUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((position) => {
                     const lat = position.coords.latitude;
                     const lon = position.coords.longitude;
-                    // Expanded GPS mapping
-                    if (lat > 13.0 && lat < 20.0 && lon > 76.0 && lon < 85.0) { detectedGPSLang = "te"; document.getElementById('gps-status').innerText = "Telugu Region Detected"; } 
-                    else if (lat > 8.0 && lat < 13.5 && lon > 76.0 && lon < 80.5) { detectedGPSLang = "ta"; document.getElementById('gps-status').innerText = "Tamil Region Detected"; } 
-                    else if (lat > 11.0 && lat < 18.5 && lon > 74.0 && lon < 78.5) { detectedGPSLang = "kn"; document.getElementById('gps-status').innerText = "Kannada Region Detected"; } 
-                    else if (lat > 8.0 && lat < 12.5 && lon > 74.5 && lon < 77.5) { detectedGPSLang = "ml"; document.getElementById('gps-status').innerText = "Malayalam Region Detected"; } 
-                    else if (lat > 15.0 && lat < 22.0 && lon > 72.0 && lon < 80.0) { detectedGPSLang = "mr"; document.getElementById('gps-status').innerText = "Marathi Region Detected"; } 
-                    else if (lat > 23.0 && lat < 30.0 && lon > 75.0 && lon < 88.0) { detectedGPSLang = "hi"; document.getElementById('gps-status').innerText = "Hindi Region Detected"; }
-                    else if (lat > 21.0 && lat < 27.0 && lon > 85.0 && lon < 90.0) { detectedGPSLang = "bn"; document.getElementById('gps-status').innerText = "Bengali Region Detected"; }
-                    else if (lat > 20.0 && lat < 24.5 && lon > 68.0 && lon < 74.5) { detectedGPSLang = "gu"; document.getElementById('gps-status').innerText = "Gujarati Region Detected"; }
+                    if (lat > 11.5 && lat < 18.5 && lon > 74.0 && lon < 78.5) { detectedGPSLang = "kn"; document.getElementById('gps-status').innerText = "Karnataka Detected"; document.getElementById('micLangSelect').value = "kn-IN"; }
+                    else if (lat > 12.5 && lat < 19.5 && lon > 77.0 && lon < 84.8) { detectedGPSLang = "te"; document.getElementById('gps-status').innerText = "Telugu Region Detected"; document.getElementById('micLangSelect').value = "te-IN"; }
+                    else if (lat > 23.0 && lat < 30.0 && lon > 75.0 && lon < 88.0) { detectedGPSLang = "hi"; document.getElementById('gps-status').innerText = "Hindi Region Detected"; document.getElementById('micLangSelect').value = "hi-IN"; }
                     else { detectedGPSLang = "en"; document.getElementById('gps-status').innerText = "Location Detected"; }
                 });
             }
@@ -104,8 +132,7 @@
             recognition.onstart = function() {
                 document.getElementById('micBtn').classList.add('listening');
                 document.getElementById('micBtn').innerHTML = "Listening...";
-                // Tell the user to speak naturally
-                document.getElementById('statusText').innerText = "Listening naturally..."; 
+                document.getElementById('statusText').innerText = "Speak now...";
             };
 
             recognition.onresult = function(event) {
@@ -119,9 +146,7 @@
 
         document.getElementById('micBtn').onclick = function() {
             if (recognition) {
-                // THE NATURAL SPEECH FIX: Set browser to a broad multilingual listener
-                // This allows the browser to guess the language better than forcing one.
-                recognition.lang = detectedGPSLang === 'en' ? 'en-IN' : detectedGPSLang + '-IN';
+                recognition.lang = document.getElementById('micLangSelect').value;
                 recognition.start();
             }
         };
@@ -133,61 +158,51 @@
         }
 
         function handleVoiceInput(text) {
-            const lowerText = text.toLowerCase();
-
-            if (conversationState === "ASK_CROP") {
-                processCropQuery(text); 
-            } 
-            else if (conversationState === "CONFIRM_PRICE") {
-                if (lowerText.includes("yes") || lowerText.includes("haan") || lowerText.includes("avunu") || lowerText.includes("sell") || lowerText.includes("sare") || lowerText.includes("ok")) {
-                    conversationState = "ASK_QUANTITY";
-                    document.getElementById('statusText').innerText = "How many kilos?";
-                    speakText(`Great. How many kilos of ${currentCrop} do you want to sell?`, detectedGPSLang);
-                } else {
-                    conversationState = "ASK_CROP"; 
-                    document.getElementById('statusText').innerText = "What crop do you want to check?";
-                    document.getElementById('result-card').style.display = 'none';
-                    speakText("Okay. Please say the name of another crop.", detectedGPSLang);
-                }
-            }
-            else if (conversationState === "ASK_QUANTITY") {
-                document.getElementById('statusText').innerText = "Deal Confirmed!";
-                document.getElementById('voiceReply').innerText = `Deal confirmed for ${text} of ${currentCrop}. Connecting you to the buyer now...`;
-                speakText(`Deal confirmed. Connecting you to the buyer now.`, detectedGPSLang);
-                conversationState = "ASK_CROP"; 
-            }
-        }
-
-        function processCropQuery(text) {
             fetch('/api/voice', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: text, role: currentRole, gps_lang: detectedGPSLang })
+                body: JSON.stringify({ text: text, role: currentRole, gps_lang: detectedGPSLang, step: conversationState })
             })
             .then(response => response.json())
             .then(data => {
-                if (data.price > 0) {
-                    currentPrice = data.price;
-                    currentCrop = data.crop_display;
+                document.getElementById('result-card').style.display = 'block';
+                document.getElementById('voiceReply').innerText = data.spoken_response;
+                speakText(data.spoken_response, data.detected_lang);
+                
+                if (data.crop_found === "CONFIRMED_PRICE") {
+                    conversationState = "ASK_QUANTITY";
+                    document.getElementById('statusText').innerText = "How many kilos? (Say a number)";
+                } 
+                else if (data.crop_found === "NEGOTIATE") {
+                    conversationState = "NEGOTIATE_PRICE";
+                    document.getElementById('statusText').innerText = "Say your asking price.";
+                }
+                else if (data.crop_found === "NEGOTIATED") {
+                    conversationState = "ASK_CROP"; 
+                    document.getElementById('statusText').innerText = "Offer sent. Say a new crop to check.";
+                }
+                else if (data.crop_found === "DONE") {
+                    conversationState = "ASK_CROP";
+                    document.getElementById('statusText').innerText = "Deal Confirmed!";
                     
-                    document.getElementById('result-card').style.display = 'block';
+                    const quantity = parseInt(text.match(/\d+/)) || 10; 
+                    const total = quantity * currentPricePerKg;
+                    
+                    document.getElementById('finalCrop').innerText = currentCrop;
+                    document.getElementById('finalTotal').innerText = "₹" + total;
+                    document.getElementById('action-center').style.display = 'block';
+                    document.getElementById('micBtn').style.display = 'none'; 
+                }
+                else if (data.crop_found && data.crop_found !== "Not Found") {
+                    currentCrop = data.crop_display;
+                    currentPricePerKg = data.price;
                     document.getElementById('cropName').innerText = data.crop_display;
                     document.getElementById('priceValue').innerText = "₹" + data.price;
-                    document.getElementById('langDetect').innerText = "Replying in: " + data.detected_lang.toUpperCase();
-                    
-                    if (currentRole === 'seller') {
-                        conversationState = "CONFIRM_PRICE";
-                        document.getElementById('statusText').innerText = "Are you happy with this price?";
-                        const question = data.spoken_response; // The backend now generates the question
-                        document.getElementById('voiceReply').innerText = question;
-                        speakText(question, data.detected_lang);
-                    } else {
-                        document.getElementById('voiceReply').innerText = data.spoken_response;
-                        speakText(data.spoken_response, data.detected_lang);
-                    }
-                } else {
+                    conversationState = "CONFIRM_PRICE";
+                    document.getElementById('statusText').innerText = "Are you happy with this price? (Say Yes or No)";
+                } 
+                else {
                     document.getElementById('statusText').innerText = "Crop not found. Try again.";
-                    speakText(data.spoken_response, data.detected_lang);
                 }
             })
             .catch(error => {
