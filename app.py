@@ -314,8 +314,7 @@ def process_voice():
 
         if step == "ASK_CROP":
             next_state = "CONFIRM_PRICE"
-                    elif step == "CONFIRM_PRICE":
-
+        elif step == "CONFIRM_PRICE":
             positive = [
                 "yes",
                 "haan",
