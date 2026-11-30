@@ -314,3 +314,71 @@ def process_voice():
 
         if step == "ASK_CROP":
             next_state = "CONFIRM_PRICE"
+                    elif step == "CONFIRM_PRICE":
+
+            positive = [
+                "yes",
+                "haan",
+                "ha",
+                "avunu",
+                "హా",
+                "అవును",
+                "ಹೌದು"
+            ]
+
+            transcript_lower = transcript.lower()
+
+            if any(word in transcript_lower for word in positive):
+                next_state = "ASK_QUANTITY"
+            else:
+                next_state = "NEGOTIATE_PRICE"
+
+        elif step == "NEGOTIATE_PRICE":
+            next_state = "DONE"
+
+        elif step == "ASK_QUANTITY":
+            next_state = "DONE"
+
+        response_text = generate_response(
+            next_state,
+            final_lang,
+            crop_name,
+            crop_price,
+            transcript
+        )
+
+        total_amount = None
+
+        if quantity and crop_price:
+            total_amount = quantity * crop_price
+
+        return jsonify({
+            "status": "success",
+            "role": role,
+            "transcript": transcript,
+            "spoken_response": response_text,
+            "crop_found": crop_name,
+            "price": crop_price,
+            "quantity": quantity,
+            "total_amount": total_amount,
+            "detected_lang": final_lang,
+            "next_state": next_state
+        })
+
+    except Exception as e:
+
+        print("Server Error:", e)
+
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        }), 500
+
+
+if __name__ == "__main__":
+
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
