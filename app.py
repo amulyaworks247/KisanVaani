@@ -12,7 +12,7 @@ app = Flask(__name__)
 # Gemini Setup
 # =========================
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8RN6IJjVhv7lh7-oDRFtKjewBbSw5wpQXbFS9XYV4TQ5gUJQ")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 client = genai.Client(
     api_key=GEMINI_API_KEY
