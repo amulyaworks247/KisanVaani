@@ -143,7 +143,7 @@
 
                     mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
                     mediaRecorder.onstop = () => {
-                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                         sendAudioToServer(audioBlob);
                     };
 
@@ -168,7 +168,7 @@
 
         function sendAudioToServer(audioBlob) {
             const formData = new FormData();
-            formData.append('audio', audioBlob, 'recording.wav');
+            formData.append('audio', audioBlob, 'recording.webm');
             formData.append('role', currentRole);
             formData.append('gps_lang', detectedGPSLang);
             formData.append('step', conversationState);
