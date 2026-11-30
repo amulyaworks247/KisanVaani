@@ -1,42 +1,54 @@
+with open("crops.json","r",encoding="utf-8") as f:
+    CROPS = json.load(f)
 {
-  "wheat": {
-    "price": 2450,
-    "names": ["wheat", "gehu", "गेहूं", "గోధుమ", "கோதுமை", "ಗೋಧಿ"]
-  },
-  "rice": {
-    "price": 3200,
-    "names": ["rice", "paddy", "धान", "బియ్యం", "அரிசி", "ಅಕ್ಕಿ"]
-  },
-  "maize": {
-    "price": 2100,
-    "names": ["maize", "corn", "मक्का", "మొక్కజొన్న", "சோளம்", "ಮೆಕ್ಕೆಜೋಳ"]
-  },
-  "cotton": {
-    "price": 7200,
-    "names": ["cotton", "कपास", "పత్తి", "பருத்தி", "ಹತ್ತಿ"]
-  },
-  "sugarcane": {
-    "price": 380,
-    "names": ["sugarcane", "गन्ना", "చెరకు", "கரும்பு", "ಕಬ್ಬು"]
-  },
-  "soybean": {
-    "price": 4800,
-    "names": ["soybean", "सोयाबीन", "సోయాబీన్", "சோயாபீன்", "ಸೋಯಾಬೀನ್"]
-  },
-  "groundnut": {
-    "price": 6100,
-    "names": ["groundnut", "peanut", "मूंगफली", "వేరుశెనగ", "வேர்க்கடலை", "ಕಡಲೆಕಾಯಿ"]
-  },
-  "turmeric": {
-    "price": 9200,
-    "names": ["turmeric", "हल्दी", "పసుపు", "மஞ்சள்", "ಅರಿಶಿನ"]
-  },
-  "onion": {
-    "price": 2800,
-    "names": ["onion", "प्याज", "ఉల్లిపాయ", "வெங்காயம்", "ಈರುಳ್ಳಿ"]
-  },
-  "tomato": {
-    "price": 2400,
-    "names": ["tomato", "टमाटर", "టమోటా", "தக்காளி", "ಟೊಮ್ಯಾಟೊ"]
-  }
+  "wheat": {"price": 2450, "names": ["wheat", "gehu", "गेहूं", "గోధుమ", "கோதுமை", "ಗೋಧಿ"]},
+  "rice": {"price": 3200, "names": ["rice", "paddy", "धान", "బియ్యం", "அரிசி", "ಅಕ್ಕಿ"]},
+  "maize": {"price": 2100, "names": ["maize", "corn", "मक्का", "మొక్కజొన్న", "சோளம்", "ಮೆಕ್ಕೆಜೋಳ"]},
+  "cotton": {"price": 7200, "names": ["cotton", "कपास", "పత్తి", "பருத்தி", "ಹತ್ತಿ"]},
+  "sugarcane": {"price": 380, "names": ["sugarcane", "गन्ना", "చెరకు", "கரும்பு", "ಕಬ್ಬು"]},
+  "soybean": {"price": 4800, "names": ["soybean", "सोयाबीन", "సోయాబీన్", "சோயாபீன்", "ಸೋಯಾಬೀನ್"]},
+  "groundnut": {"price": 6100, "names": ["groundnut", "peanut", "मूंगफली", "వేరుశెనగ", "வேர்க்கடலை", "ಕಡಲೆಕಾಯಿ"]},
+  "turmeric": {"price": 9200, "names": ["turmeric", "हल्दी", "పసుపు", "மஞ்சள்", "ಅರಿಶಿನ"]},
+  "onion": {"price": 2800, "names": ["onion", "प्याज", "ఉల్లిపాయ", "வெங்காயம்", "ಈರುಳ್ಳಿ"]},
+  "tomato": {"price": 2400, "names": ["tomato", "टमाटर", "టమోటా", "தக்காளி", "ಟೊಮ್ಯಾಟೊ"]},
+  "potato": {"price": 1900, "names": ["potato", "आलू", "బంగాళాదుంప", "உருளைக்கிழங்கு", "ಆಲೂಗಡ್ಡೆ"]},
+  "millet": {"price": 3500, "names": ["millet", "बाजरा", "సజ్జ", "கம்பு", "ಸಜ್ಜೆ"]},
+  "ragi": {"price": 3900, "names": ["ragi", "రాగి", "ராகி", "ರಾಗಿ"]},
+  "mustard": {"price": 5400, "names": ["mustard", "सरसों", "ఆవాలు", "கடுகு", "ಸಾಸಿವೆ"]},
+  "chilli": {"price": 9500, "names": ["chilli", "मिर्च", "మిర్చి", "மிளகாய்", "ಮೆಣಸಿನಕಾಯಿ"]},
+  "banana": {"price": 1800, "names": ["banana", "केला", "అరటి", "வாழைப்பழம்", "ಬಾಳೆಹಣ್ಣು"]},
+  "mango": {"price": 4500, "names": ["mango", "आम", "మామిడి", "மாம்பழம்", "ಮಾವು"]},
+  "grapes": {"price": 5200, "names": ["grapes", "अंगूर", "ద్రాక్ష", "திராட்சை", "ದ್ರಾಕ್ಷಿ"]},
+  "coconut": {"price": 2700, "names": ["coconut", "नारियल", "కొబ్బరి", "தேங்காய்", "ತೆಂಗಿನಕಾಯಿ"]},
+  "lentil": {"price": 6700, "names": ["lentil", "दाल", "పప్పు", "பருப்பு", "ಬೇಳೆ"]},
+  "blackgram": {"price": 7500, "names": ["black gram", "urad", "उड़द", "మినుములు"]},
+  "greengram": {"price": 7100, "names": ["green gram", "moong", "मूंग", "పెసలు"]},
+  "chickpea": {"price": 6000, "names": ["chickpea", "chana", "चना", "శనగ"]},
+  "jowar": {"price": 2900, "names": ["jowar", "ज्वार", "జొన్న", "ಜೋಳ"]},
+  "sesame": {"price": 8300, "names": ["sesame", "til", "तिल", "నువ్వులు"]},
+  "sunflower": {"price": 5600, "names": ["sunflower", "सूरजमुखी", "పొద్దుతిరుగుడు"]},
+  "castor": {"price": 6400, "names": ["castor", "अरंडी", "ఆముదం"]},
+  "coffee": {"price": 9100, "names": ["coffee", "कॉफी", "కాఫీ", "ಕಾಫಿ"]},
+  "tea": {"price": 6800, "names": ["tea", "चाय", "టీ", "ಚಹಾ"]},
+  "cardamom": {"price": 16000, "names": ["cardamom", "इलायची", "ఏలకులు"]},
+  "pepper": {"price": 12000, "names": ["pepper", "काली मिर्च", "మిరియాలు"]},
+  "ginger": {"price": 4300, "names": ["ginger", "अदरक", "అల్లం"]},
+  "garlic": {"price": 6200, "names": ["garlic", "लहसुन", "వెల్లుల్లి"]},
+  "cabbage": {"price": 2100, "names": ["cabbage", "पत्ता गोभी", "క్యాబేజీ"]},
+  "cauliflower": {"price": 2600, "names": ["cauliflower", "फूलगोभी", "కాలీఫ్లవర్"]},
+  "brinjal": {"price": 2400, "names": ["brinjal", "बैंगन", "వంకాయ"]},
+  "okra": {"price": 2900, "names": ["okra", "bhindi", "भिंडी", "బెండకాయ"]},
+  "carrot": {"price": 3100, "names": ["carrot", "गाजर", "క్యారెట్"]},
+  "beetroot": {"price": 3000, "names": ["beetroot", "चुकंदर", "బీట్‌రూట్"]},
+  "apple": {"price": 5600, "names": ["apple", "सेब", "ఆపిల్"]},
+  "orange": {"price": 4700, "names": ["orange", "संतरा", "నారింజ"]},
+  "papaya": {"price": 2200, "names": ["papaya", "पपीता", "బొప్పాయి"]},
+  "guava": {"price": 2600, "names": ["guava", "अमरूद", "జామ"]},
+  "pineapple": {"price": 3800, "names": ["pineapple", "अनानास", "అనాస"]},
+  "watermelon": {"price": 1700, "names": ["watermelon", "तरबूज", "పుచ్చకాయ"]},
+  "custardapple": {"price": 4300, "names": ["custard apple", "सीताफल", "సీతాఫలం"]},
+  "jackfruit": {"price": 3500, "names": ["jackfruit", "कटहल", "పనస"]},
+  "pomegranate": {"price": 6500, "names": ["pomegranate", "अनार", "దానిమ్మ"]},
+  "sapota": {"price": 3900, "names": ["sapota", "chikoo", "చిక్కూ"]},
+  "dragonfruit": {"price": 12000, "names": ["dragon fruit", "డ్రాగన్ ఫ్రూట్"]}
 }
