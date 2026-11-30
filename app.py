@@ -38,11 +38,11 @@ def process_voice():
     filepath = os.path.join(app.config['UPLOAD_FOLDER'], secure_filename(audio_file.filename))
     audio_file.save(filepath)
 
-    if GEMINI_API_KEY == "AIzaSyB-your-actual-key-here":
+    if GEMINI_API_KEY == "YOUR_GEMINI_API_KEY":
         if os.path.exists(filepath): os.remove(filepath)
         return jsonify({"status": "error", "spoken_response": "System error: Gemini API Key is missing.", "detected_lang": gps_lang, "crop_found": "ERROR"})
 
-    # 1. TRANSCRIPTION (Force Gemini to hear naturally)
+    # 1. TRANSCRIPTION
     try:
         with open(filepath, "rb") as f:
             audio_data = f.read()
@@ -50,21 +50,20 @@ def process_voice():
         response = client.models.generate_content(
             model='gemini-2.5-flash',
             contents=[
-                types.Part.from_bytes(data=audio_data, mime_type='audio/wav'),
+                types.Part.from_bytes(data=audio_data, mime_type='audio/webm'),
                 'Transcribe this audio exactly as spoken. If it is silent, reply with "SILENT".'
             ]
         )
         user_text = response.text.strip()
     except Exception as e:
         if os.path.exists(filepath): os.remove(filepath)
+        print("TRANSCRIPTION ERROR:", e)
         return jsonify({"status": "error", "spoken_response": "Network error. Try again.", "detected_lang": gps_lang, "crop_found": "ERROR"})
     
     if os.path.exists(filepath): os.remove(filepath) 
 
-    # 2. LANGUAGE FALLBACK (If AI hears nothing, use GPS!)
+    # 2. LANGUAGE DETECTION
     final_lang = gps_lang 
-    
-    # If they actually spoke, detect the script
     if re.search(r'[\u0C00-\u0C7F]', user_text): final_lang = "te" 
     elif re.search(r'[\u0B80-\u0BFF]', user_text): final_lang = "ta" 
     elif re.search(r'[\u0C80-\u0CFF]', user_text): final_lang = "kn" 
@@ -94,7 +93,6 @@ def process_voice():
 
     # 3. PROCESS LOGIC
     if "SILENT" in user_text or len(user_text) < 2:
-        # If no audio was heard, ask them to speak again IN THEIR GPS LANGUAGE
         response_text = ask_gemini("Say: 'I couldn't hear you. Please tap the mic and speak again.'")
         return jsonify({"status": "success", "spoken_response": response_text, "transcript": "Nothing heard", "crop_display": "Error", "price": 0, "detected_lang": final_lang, "crop_found": "ERROR"})
 
