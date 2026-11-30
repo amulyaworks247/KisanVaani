@@ -8,7 +8,7 @@ from google import genai
 
 app = Flask(__name__)
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AQ.Ab8RN6IJjVhv7lh7-oDRFtKjewBbSw5wpQXbFS9XYV4TQ5gUJQ")
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
