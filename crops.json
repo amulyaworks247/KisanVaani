@@ -1,5 +1,3 @@
-with open("crops.json","r",encoding="utf-8") as f:
-    CROPS = json.load(f)
 {
   "wheat": {"price": 2450, "names": ["wheat", "gehu", "गेहूं", "గోధుమ", "கோதுமை", "ಗೋಧಿ"]},
   "rice": {"price": 3200, "names": ["rice", "paddy", "धान", "బియ్యం", "அரிசி", "ಅಕ್ಕಿ"]},
