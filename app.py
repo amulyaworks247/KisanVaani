@@ -40,9 +40,9 @@ def process_voice():
 
     if GEMINI_API_KEY == "AIzaSyB-your-actual-key-here":
         if os.path.exists(filepath): os.remove(filepath)
-        return jsonify({"status": "error", "spoken_response": "System error: Gemini API Key is missing in app.py.", "detected_lang": gps_lang, "crop_found": "ERROR"})
+        return jsonify({"status": "error", "spoken_response": "System error: Gemini API Key is missing.", "detected_lang": gps_lang, "crop_found": "ERROR"})
 
-    # 1. REAL AI TRANSCRIPTION (Gemini 1.5 Flash)
+    # 1. TRANSCRIPTION (Force Gemini to hear naturally)
     try:
         with open(filepath, "rb") as f:
             audio_data = f.read()
@@ -51,19 +51,20 @@ def process_voice():
             model='gemini-2.5-flash',
             contents=[
                 types.Part.from_bytes(data=audio_data, mime_type='audio/wav'),
-                'Transcribe this audio exactly as spoken. Do not add any extra text or punctuation.'
+                'Transcribe this audio exactly as spoken. If it is silent, reply with "SILENT".'
             ]
         )
         user_text = response.text.strip()
     except Exception as e:
         if os.path.exists(filepath): os.remove(filepath)
-        print("TRANSCRIPTION ERROR:", e)
-        return jsonify({"status": "error", "spoken_response": "AI could not hear the audio clearly. Please try again.", "detected_lang": gps_lang, "crop_found": "ERROR"})
+        return jsonify({"status": "error", "spoken_response": "Network error. Try again.", "detected_lang": gps_lang, "crop_found": "ERROR"})
     
     if os.path.exists(filepath): os.remove(filepath) 
 
-    # 2. LANGUAGE DETECTION
+    # 2. LANGUAGE FALLBACK (If AI hears nothing, use GPS!)
     final_lang = gps_lang 
+    
+    # If they actually spoke, detect the script
     if re.search(r'[\u0C00-\u0C7F]', user_text): final_lang = "te" 
     elif re.search(r'[\u0B80-\u0BFF]', user_text): final_lang = "ta" 
     elif re.search(r'[\u0C80-\u0CFF]', user_text): final_lang = "kn" 
@@ -81,7 +82,6 @@ def process_voice():
     price = 0
     local_crop_name = ""
     
-    # Helper function to generate AI responses using Gemini
     def ask_gemini(prompt):
         try:
             res = client.models.generate_content(
@@ -90,10 +90,14 @@ def process_voice():
             )
             return res.text.strip()
         except Exception as e:
-            print("GEMINI TEXT ERROR:", e)
             return "AI Error. Please try again."
 
     # 3. PROCESS LOGIC
+    if "SILENT" in user_text or len(user_text) < 2:
+        # If no audio was heard, ask them to speak again IN THEIR GPS LANGUAGE
+        response_text = ask_gemini("Say: 'I couldn't hear you. Please tap the mic and speak again.'")
+        return jsonify({"status": "success", "spoken_response": response_text, "transcript": "Nothing heard", "crop_display": "Error", "price": 0, "detected_lang": final_lang, "crop_found": "ERROR"})
+
     if step == "ASK_CROP":
         for key, details in CROP_DATABASE.items():
             for name in details["names"]:
