@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>KisanVaani</title>
 
@@ -14,30 +14,46 @@
 margin:0;
 padding:0;
 box-sizing:border-box;
-font-family:Poppins,sans-serif;
+font-family:'Poppins',sans-serif;
 }
 
 body{
 min-height:100vh;
-background:linear-gradient(
-135deg,
-#dcfce7,
-#10b981
-);
+background:linear-gradient(135deg,#dcfce7,#10b981);
 display:flex;
-justify-content:center;
 align-items:center;
+justify-content:center;
 padding:20px;
 }
 
-.card{
+.container{
 width:100%;
-max-width:420px;
-background:rgba(255,255,255,.2);
-backdrop-filter:blur(20px);
+max-width:450px;
+}
+
+.card{
+background:rgba(255,255,255,0.18);
+backdrop-filter:blur(18px);
+-webkit-backdrop-filter:blur(18px);
+border:1px solid rgba(255,255,255,0.2);
 border-radius:30px;
-padding:24px;
-box-shadow:0 20px 50px rgba(0,0,0,.2);
+padding:25px;
+box-shadow:0 20px 60px rgba(0,0,0,.12);
+}
+
+.logo{
+text-align:center;
+font-size:34px;
+font-weight:700;
+color:#064e3b;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#065f46;
+margin-bottom:25px;
+font-size:15px;
 }
 
 .role-btn{
@@ -45,10 +61,15 @@ width:100%;
 height:150px;
 border:none;
 border-radius:24px;
-margin-bottom:15px;
 font-size:28px;
 font-weight:600;
 cursor:pointer;
+margin-bottom:16px;
+transition:.3s;
+}
+
+.role-btn:hover{
+transform:translateY(-4px);
 }
 
 .farmer{
@@ -57,21 +78,36 @@ color:white;
 }
 
 .trader{
-background:#0f172a;
+background:#065f46;
 color:white;
 }
 
-.mic{
+.hidden{
+display:none;
+}
+
+.mic-container{
+display:flex;
+justify-content:center;
+margin-top:20px;
+margin-bottom:25px;
+}
+
+.mic-btn{
 width:180px;
 height:180px;
-border-radius:50%;
 border:none;
+border-radius:50%;
 background:#ef4444;
-font-size:64px;
 color:white;
-margin:auto;
-display:block;
+font-size:70px;
 cursor:pointer;
+transition:.3s;
+box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.mic-btn:hover{
+transform:scale(1.03);
 }
 
 .recording{
@@ -85,7 +121,7 @@ box-shadow:0 0 0 0 rgba(239,68,68,.8);
 }
 
 70%{
-box-shadow:0 0 0 40px rgba(239,68,68,0);
+box-shadow:0 0 0 35px rgba(239,68,68,0);
 }
 
 100%{
@@ -94,276 +130,35 @@ box-shadow:0 0 0 0 rgba(239,68,68,0);
 
 }
 
-.response{
-margin-top:20px;
-font-size:18px;
+.status{
 text-align:center;
+font-size:15px;
+color:#064e3b;
+margin-bottom:20px;
 }
 
-.hidden{
-display:none;
+.response-box{
+background:rgba(255,255,255,.5);
+padding:18px;
+border-radius:18px;
+min-height:100px;
+font-size:16px;
+color:#1f2937;
 }
 
 .deal-card{
-background:white;
-padding:20px;
-border-radius:20px;
-text-align:center;
 margin-top:20px;
+background:white;
+padding:24px;
+border-radius:24px;
+box-shadow:0 12px 35px rgba(0,0,0,.1);
 }
 
-.call-btn{
-background:#10b981;
-color:white;
-padding:16px;
-border:none;
-border-radius:16px;
-font-size:20px;
-width:100%;
+.deal-card h2{
+color:#059669;
+margin-bottom:10px;
 }
 
-</style>
-</head>
-
-<body>
-
-<div class="card">
-
-<div id="welcome">
-
-<h2 style="margin-bottom:20px;">
-KisanVaani
-</h2>
-
-<button class="role-btn farmer" onclick="chooseRole('farmer')">
-🚜 Farmer (Sell)
-</button>
-
-<button class="role-btn trader" onclick="chooseRole('trader')">
-⚖️ Trader (Buy)
-</button>
-
-</div>
-
-<div id="app" class="hidden">
-
-<button id="micBtn" class="mic">
-🎙
-</button>
-
-<div id="response" class="response">
-Tap mic and speak
-</div>
-
-<div
-id="dealCard"
-class="deal-card hidden">
-
-<h2>
-✅ Deal Confirmed
-</h2>
-
-<p id="dealText"></p>
-
-<button
-class="call-btn">
-📞 Call Buyer
-</button>
-
-</div>
-
-</div>
-
-</div>
-
-<script>
-
-let role="";
-let detectedGPSLang="en";
-let mediaRecorder;
-let audioChunks=[];
-let recording=false;
-let currentStep="ASK_CROP";
-
-function chooseRole(selected){
-
-role=selected;
-
-document.getElementById("welcome").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-
-}
-
-navigator.geolocation.getCurrentPosition(
-(pos)=>{
-
-const lat=pos.coords.latitude;
-
-if(lat>15 && lat<19){
-detectedGPSLang="te";
-}
-else if(lat>11 && lat<14){
-detectedGPSLang="ta";
-}
-else{
-detectedGPSLang="kn";
-}
-
-}
-);
-
-const micBtn =
-document.getElementById("micBtn");
-
-micBtn.addEventListener(
-"click",
-async()=>{
-
-if(!recording){
-
-const stream =
-await navigator.mediaDevices.getUserMedia({
-audio:true
-});
-
-audioChunks=[];
-
-mediaRecorder =
-new MediaRecorder(
-stream,
-{
-mimeType:"audio/webm"
-}
-);
-
-mediaRecorder.ondataavailable=
-e=>{
-audioChunks.push(e.data);
-};
-
-mediaRecorder.onstop=
-uploadAudio;
-
-mediaRecorder.start();
-
-recording=true;
-
-micBtn.classList.add(
-"recording"
-);
-
-}else{
-
-mediaRecorder.stop();
-
-recording=false;
-
-micBtn.classList.remove(
-"recording"
-);
-
-}
-
-}
-);
-
-async function uploadAudio(){
-
-const blob =
-new Blob(
-audioChunks,
-{
-type:"audio/webm"
-}
-);
-
-const fd=
-new FormData();
-
-fd.append(
-"audio",
-blob,
-"voice.webm"
-);
-
-fd.append(
-"role",
-role
-);
-
-fd.append(
-"gps_lang",
-detectedGPSLang
-);
-
-fd.append(
-"step",
-currentStep
-);
-
-const res=
-await fetch(
-"/api/voice",
-{
-method:"POST",
-body:fd
-}
-);
-
-const data=
-await res.json();
-
-document.getElementById(
-"response"
-).innerText=
-data.spoken_response;
-
-speakResponse(
-data.spoken_response
-);
-
-currentStep=
-data.next_state;
-
-if(
-currentStep==="DONE"
-){
-
-micBtn.style.display="none";
-
-document
-.getElementById("dealCard")
-.classList.remove("hidden");
-
-document
-.getElementById("dealText")
-.innerHTML=
-"Crop: " +
-(data.crop_found || "N/A") +
-"<br>Price: ₹" +
-(data.price || 0);
-
-}
-
-}
-
-function speakResponse(text){
-
-const utter=
-new SpeechSynthesisUtterance(
-text
-);
-
-utter.lang=
-detectedGPSLang;
-
-speechSynthesis.speak(
-utter
-);
-
-}
-
-</script>
-
-</body>
-</html>
+.deal-details{
+margin-top:10px;
+line-height
