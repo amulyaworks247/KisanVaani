@@ -313,4 +313,4 @@ def process_voice():
         next_state = step
 
         if step == "ASK_CROP":
-            next_state = "CONFIRM_PRICE
+            next_state = "CONFIRM_PRICE"
