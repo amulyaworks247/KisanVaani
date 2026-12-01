@@ -90,28 +90,29 @@ def extract_quantity(text):
 # =========================
 def transcribe_audio(audio_path):
     try:
+        print("========== AUDIO RECEIVED ==========")
+        print("Path:", audio_path)
+        print("Size:", os.path.getsize(audio_path))
+        print("====================================")
         uploaded_file = client.files.upload(
             file=audio_path
         )
+        print("UPLOAD SUCCESS")
         response = client.models.generate_content(
             model="gemini-1.5-flash",
             contents=[
                 uploaded_file,
-                """
-                Transcribe this audio exactly.
-                Rules:
-                - Return only the speech.
-                - Do not explain.
-                - If silent return EXACTLY:
-                SILENT
-                """
+                "Transcribe the speech in this audio. Return only the spoken text."
             ]
         )
+        print("GEMINI RESPONSE:", response.text)
         return response.text.strip()
     except Exception as e:
-        print("Transcription Error:", e)
-        return "SILENT"
-# =========================
+        print("====================================")
+        print("TRANSCRIPTION ERROR")
+        print(str(e))
+        print("====================================")
+        return "SILENT"# =========================
 # Gemini Response Generator
 # =========================
 def generate_response(
@@ -189,27 +190,22 @@ def process_voice():
             "step",
             "ASK_CROP"
         )
-
         if not audio:
-
             return jsonify({
                 "status": "error",
                 "message": "No audio file"
             }), 400
-
         temp_file = tempfile.NamedTemporaryFile(
             delete=False,
             suffix=".webm"
         )
-
         audio.save(temp_file.name)
-
+        print("Audio saved:", temp_file.name)
+        print("Audio file size:", os.path.getsize(temp_file.name))
         transcript = transcribe_audio(
             temp_file.name
         )
-
         if transcript.upper() == "SILENT":
-
             return jsonify({
                 "status": "success",
                 "transcript": "",
@@ -219,22 +215,17 @@ def process_voice():
                 "detected_lang": gps_lang,
                 "next_state": step
             })
-
         final_lang = detect_language(
             transcript,
             gps_lang
         )
-
         crop_name, crop_price = find_crop(
             transcript
         )
-
         quantity = extract_quantity(
             transcript
         )
-
         next_state = step
-
         if step == "ASK_CROP":
             next_state = "CONFIRM_PRICE"
         elif step == "CONFIRM_PRICE":
@@ -247,20 +238,15 @@ def process_voice():
                 "అవును",
                 "ಹೌದು"
             ]
-
             transcript_lower = transcript.lower()
-
             if any(word in transcript_lower for word in positive):
                 next_state = "ASK_QUANTITY"
             else:
                 next_state = "NEGOTIATE_PRICE"
-
         elif step == "NEGOTIATE_PRICE":
             next_state = "DONE"
-
         elif step == "ASK_QUANTITY":
             next_state = "DONE"
-
         response_text = generate_response(
             next_state,
             final_lang,
@@ -268,12 +254,9 @@ def process_voice():
             crop_price,
             transcript
         )
-
         total_amount = None
-
         if quantity and crop_price:
             total_amount = quantity * crop_price
-
         return jsonify({
             "status": "success",
             "role": role,
@@ -286,19 +269,13 @@ def process_voice():
             "detected_lang": final_lang,
             "next_state": next_state
         })
-
     except Exception as e:
-
         print("Server Error:", e)
-
         return jsonify({
             "status": "error",
             "message": str(e)
         }), 500
-
-
 if __name__ == "__main__":
-
     app.run(
         host="0.0.0.0",
         port=5000,
