@@ -168,6 +168,7 @@ def home():
     return send_file("index.html")
 @app.route("/health")
 def health():
+    print("HEALTH ROUTE HIT")
     return jsonify({
         "status": "ok"
     })
